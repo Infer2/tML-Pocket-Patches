@@ -31,6 +31,7 @@ public static class RenderTargetCachePatch
     private readonly record struct ViewportScan(bool HasTiles, bool HasWalls, bool HasLiquid, bool IsAboveSurface);
 
     private static int _cadence;
+    private static bool _hasNoxusBoss;
     private static int _cadenceCounter;
     private static bool _hasBuiltWorldTargets;
     private static bool _worldDirty;
@@ -71,6 +72,7 @@ public static class RenderTargetCachePatch
 
         _cadence = Math.Clamp(cadence, PerfConfig.MinRenderTargetCadence, PerfConfig.MaxRenderTargetCadence);
         ResetTransientState();
+        _hasNoxusBoss = Terraria.ModLoader.ModLoader.HasMod("NoxusBoss");
 
         try
         {
@@ -225,7 +227,7 @@ public static class RenderTargetCachePatch
 
         int savedRenderCount = -1;
         bool parked = false;
-        if (Main.renderCount is >= 0 and <= 3)
+        if (Main.renderCount is >= 0 and <= 3 && !_hasNoxusBoss)
         {
             bool approachingEdge = _hasBuiltWorldTargets && !Main.gamePaused &&
                 (IsApproachingEdge(Main.screenPosition, Main.sceneTilePos, Main.offScreenRange) ||
@@ -520,6 +522,7 @@ public static class RenderTargetCachePatch
 
     private static void ResetState()
     {
+        _hasNoxusBoss = false;
         _cadence = 0;
         ResetTransientState();
     }
